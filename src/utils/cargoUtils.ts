@@ -1,4 +1,3 @@
-
 import { CargoItem, CargoContainer, CargoRecommendation, CargoLocation, CargoPriority, CargoStatus } from '../types/cargo';
 
 // Calculate space utilization for a container
@@ -90,7 +89,7 @@ export const generateRearrangementRecommendations = (
     items: [], // We don't have specific items to suggest moving in this mock
     containers: candidateContainers.map(c => c.id),
     description: `Rearrange items in ${candidateContainers.map(c => c.name).join(', ')} to make space for ${newItem.name}`,
-    reason: 'Current storage configuration doesn't have enough space in optimal locations',
+    reason: "Current storage configuration doesn't have enough space in optimal locations",
     priority: newItem.priority,
   };
 };
