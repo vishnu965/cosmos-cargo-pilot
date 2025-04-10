@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { useCargo } from '@/context/CargoContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { getLocationLabel, formatDate } from '@/utils/cargoUtils';
 import { CargoItem, CargoContainer } from '@/types/cargo';
 import { Trash2, ArrowDownToLine, PackageCheck } from "lucide-react";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 
 const WasteManagement: React.FC = () => {
   const { items, containers, disposeItem } = useCargo();
@@ -17,7 +16,6 @@ const WasteManagement: React.FC = () => {
   const [wasteContainer, setWasteContainer] = useState<CargoContainer | null>(null);
   const [utilizationPercentage, setUtilizationPercentage] = useState(0);
 
-  // Get waste items and container on component mount and when items/containers change
   useEffect(() => {
     const filteredWasteItems = items.filter(
       (item) => item.status === 'waste' || item.status === 'expired'
@@ -36,13 +34,11 @@ const WasteManagement: React.FC = () => {
     }
   }, [items, containers]);
 
-  // Handle disposing an item
   const handleDisposeItem = (id: string) => {
     disposeItem(id, 'current-user');
     toast.success("Item marked as waste");
   };
 
-  // Handle scheduling waste undock
   const handleScheduleUndock = () => {
     toast.success("Waste undock scheduled for next resupply mission");
   };

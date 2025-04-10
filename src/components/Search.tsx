@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useCargo } from '@/context/CargoContext';
 import { CargoItem } from '@/types/cargo';
@@ -7,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { getStatusColor, getLocationLabel, formatDaysRemaining } from '@/utils/cargoUtils';
 import { Search as SearchIcon, Timer, AlertTriangle, Calendar } from "lucide-react";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 
 const Search: React.FC = () => {
   const { searchItems, getExpiringItems } = useCargo();
@@ -15,7 +14,6 @@ const Search: React.FC = () => {
   const [results, setResults] = useState<CargoItem[]>([]);
   const [expiringItems, setExpiringItems] = useState<CargoItem[]>([]);
 
-  // Search for items when the search term changes
   useEffect(() => {
     if (searchTerm.trim() !== '') {
       const foundItems = searchItems(searchTerm);
@@ -25,12 +23,10 @@ const Search: React.FC = () => {
     }
   }, [searchTerm, searchItems]);
 
-  // Get expiring items on component mount
   useEffect(() => {
     setExpiringItems(getExpiringItems(30));
   }, [getExpiringItems]);
 
-  // Handle search submit
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchTerm.trim() !== '') {
@@ -45,7 +41,6 @@ const Search: React.FC = () => {
     }
   };
 
-  // Format retrieval time
   const formatRetrievalTime = (minutes: number): string => {
     if (minutes < 1) {
       return `${Math.round(minutes * 60)} seconds`;

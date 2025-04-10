@@ -1,9 +1,9 @@
-
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { CargoItem, CargoContainer, LogEntry, CargoRecommendation } from '../types/cargo';
 import { mockCargoItems, mockContainers, mockLogs, mockRecommendations } from '../data/mockData';
 import { findQuickestRetrievalItems, findExpiringItems, generatePlacementRecommendations, generateWasteRecommendations, generateReturnPlan } from '../utils/cargoUtils';
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
+import { CargoLocation } from '@/types/cargo';
 
 interface CargoContextType {
   items: CargoItem[];
@@ -141,7 +141,7 @@ export const CargoProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     // Update the item
     updateItem(id, { 
-      location: newLocation, 
+      location: newLocation as CargoLocation, 
       lastAccessed: new Date() 
     });
 
@@ -195,7 +195,7 @@ export const CargoProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     // Update the item
     updateItem(id, { 
       status: 'waste', 
-      location: 'waste-container', 
+      location: 'waste-container' as CargoLocation, 
       lastAccessed: new Date() 
     });
 
