@@ -1,6 +1,3 @@
-I need to fix the imports in the files that are trying to import `toast` from the wrong location. Looking at the error, I need to modify the imports to use the `toast` function directly from the "sonner" package instead of from our local UI component.
-
-Here's the full code for the affected files:
 
 import React, { useState, useEffect } from 'react';
 import { useCargo } from '@/context/CargoContext';
