@@ -40,8 +40,10 @@ export interface LogEntry {
   locationTo?: CargoLocation;
 }
 
+export type CargoRecommendationType = 'placement' | 'retrieval' | 'rearrangement' | 'waste' | 'return' | 'move';
+
 export interface CargoRecommendation {
-  type: 'placement' | 'retrieval' | 'rearrangement' | 'waste' | 'return';
+  type: CargoRecommendationType;
   items: string[]; // item ids
   containers?: string[]; // container ids
   description: string;

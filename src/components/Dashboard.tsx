@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { CargoItem, CargoContainer, CargoRecommendation } from '@/types/cargo';
+import { CargoItem, CargoContainer, CargoRecommendation, CargoRecommendationType } from '@/types/cargo';
 import { formatDate, getLocationLabel, formatDaysRemaining } from '@/utils/cargoUtils';
 import { 
   Package, 
@@ -61,14 +61,29 @@ const Dashboard: React.FC = () => {
 
   // Handle recommendation action
   const handleRecommendationAction = (recommendation: CargoRecommendation) => {
-    if (recommendation.type === 'move') {
-      // For move recommendations, we would typically show a modal to confirm
-      // For this example, we'll just show a toast
-      toast.info(`Recommendation: ${recommendation.description}`);
-    } else if (recommendation.type === 'retrieval') {
+    if (recommendation.type === 'retrieval') {
       toast.info(`Retrieval recommendation: ${recommendation.description}`);
     } else if (recommendation.type === 'waste') {
       toast.info(`Waste recommendation: ${recommendation.description}`);
+    } else {
+      // For other recommendation types
+      toast.info(`Recommendation: ${recommendation.description}`);
+    }
+  };
+
+  // Helper function to get icon based on recommendation type
+  const getRecommendationIcon = (type: CargoRecommendationType) => {
+    switch (type) {
+      case 'retrieval':
+        return <PackageCheck className="h-4 w-4 mr-1 text-space-accent" />;
+      case 'waste':
+        return <Trash2 className="h-4 w-4 mr-1 text-destructive" />;
+      case 'move':
+      case 'placement':
+      case 'rearrangement':
+      case 'return':
+      default:
+        return <ArrowRight className="h-4 w-4 mr-1 text-space-accent" />;
     }
   };
 
@@ -190,9 +205,7 @@ const Dashboard: React.FC = () => {
                     <div className="flex justify-between items-start">
                       <div>
                         <h4 className="font-medium flex items-center">
-                          {recommendation.type === 'move' && <ArrowRight className="h-4 w-4 mr-1 text-space-accent" />}
-                          {recommendation.type === 'retrieval' && <PackageCheck className="h-4 w-4 mr-1 text-space-accent" />}
-                          {recommendation.type === 'waste' && <Trash2 className="h-4 w-4 mr-1 text-destructive" />}
+                          {getRecommendationIcon(recommendation.type)}
                           {recommendation.description}
                         </h4>
                         <p className="text-xs text-muted-foreground mt-1">{recommendation.reason}</p>

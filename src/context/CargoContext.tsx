@@ -1,9 +1,9 @@
+
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { CargoItem, CargoContainer, LogEntry, CargoRecommendation } from '../types/cargo';
+import { CargoItem, CargoContainer, LogEntry, CargoRecommendation, CargoLocation } from '../types/cargo';
 import { mockCargoItems, mockContainers, mockLogs, mockRecommendations } from '../data/mockData';
 import { findQuickestRetrievalItems, findExpiringItems, generatePlacementRecommendations, generateWasteRecommendations, generateReturnPlan } from '../utils/cargoUtils';
 import { toast } from "sonner";
-import { CargoLocation } from '@/types/cargo';
 
 interface CargoContextType {
   items: CargoItem[];
@@ -13,7 +13,7 @@ interface CargoContextType {
   searchItems: (term: string) => CargoItem[];
   addItem: (item: Omit<CargoItem, 'id' | 'dateAdded'>) => void;
   updateItem: (id: string, updates: Partial<CargoItem>) => void;
-  moveItem: (id: string, newLocation: string, userId: string) => void;
+  moveItem: (id: string, newLocation: CargoLocation, userId: string) => void;
   disposeItem: (id: string, userId: string) => void;
   getItem: (id: string) => CargoItem | undefined;
   getContainer: (id: string) => CargoContainer | undefined;
@@ -123,7 +123,7 @@ export const CargoProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   };
 
   // Move an item to a new location
-  const moveItem = (id: string, newLocation: string, userId: string): void => {
+  const moveItem = (id: string, newLocation: CargoLocation, userId: string): void => {
     const item = items.find((item) => item.id === id);
     if (!item) return;
 
@@ -141,7 +141,7 @@ export const CargoProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     // Update the item
     updateItem(id, { 
-      location: newLocation as CargoLocation, 
+      location: newLocation, 
       lastAccessed: new Date() 
     });
 
