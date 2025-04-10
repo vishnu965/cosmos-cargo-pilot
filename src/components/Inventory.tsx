@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useCargo } from '@/context/CargoContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,8 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { formatDate, formatDaysRemaining, getStatusColor, getPriorityColor, getLocationLabel } from '@/utils/cargoUtils';
-import { CargoItem, CargoLocation, CargoStatus, CargoPriority, CargoCategory } from '@/types/cargo';
-import { Search, Filter, Plus, Package, Trash2, RotateCcw } from "lucide-react";
+import { CargoItem, CargoLocation, CargoStatus, CargoPriority, CargoCategory, Dimensions } from '@/types/cargo';
+import { Search, Filter, Plus, Package, Trash2, RotateCcw, Ruler } from "lucide-react";
 
 const Inventory: React.FC = () => {
   const { items, searchItems, addItem, moveItem, disposeItem } = useCargo();
@@ -27,7 +27,32 @@ const Inventory: React.FC = () => {
     priority: 'medium',
     volume: 0.1,
     retrievalTime: 2,
+    dimensions: {
+      length: 0.1,
+      width: 0.1,
+      height: 0.1
+    }
   });
+
+  // Calculate volume from dimensions when they change
+  useEffect(() => {
+    if (newItem.dimensions) {
+      const { length, width, height } = newItem.dimensions;
+      const calculatedVolume = length * width * height;
+      setNewItem(prev => ({ ...prev, volume: Number(calculatedVolume.toFixed(2)) }));
+    }
+  }, [newItem.dimensions]);
+
+  // Update a dimension and recalculate volume
+  const updateDimension = (dimension: keyof Dimensions, value: number) => {
+    setNewItem(prev => ({
+      ...prev,
+      dimensions: {
+        ...(prev.dimensions || { length: 0.1, width: 0.1, height: 0.1 }),
+        [dimension]: value
+      }
+    }));
+  };
 
   // Filter and search items
   const filteredItems = items.filter(item => {
@@ -69,6 +94,11 @@ const Inventory: React.FC = () => {
       priority: 'medium',
       volume: 0.1,
       retrievalTime: 2,
+      dimensions: {
+        length: 0.1,
+        width: 0.1,
+        height: 0.1
+      }
     });
     setNewItemDialogOpen(false);
   };
@@ -179,6 +209,51 @@ const Inventory: React.FC = () => {
                       </Select>
                     </div>
                     
+                    <div className="border rounded-lg p-4 mb-2">
+                      <div className="flex items-center mb-3">
+                        <Ruler className="h-4 w-4 mr-2" />
+                        <h3 className="text-sm font-medium">Dimensions (meters)</h3>
+                      </div>
+                      
+                      <div className="grid grid-cols-3 gap-3">
+                        <div>
+                          <label htmlFor="length" className="text-xs text-muted-foreground">Length</label>
+                          <Input
+                            id="length"
+                            type="number"
+                            step="0.01"
+                            min="0.01"
+                            value={newItem.dimensions?.length}
+                            onChange={(e) => updateDimension('length', parseFloat(e.target.value))}
+                          />
+                        </div>
+                        
+                        <div>
+                          <label htmlFor="width" className="text-xs text-muted-foreground">Width</label>
+                          <Input
+                            id="width"
+                            type="number"
+                            step="0.01"
+                            min="0.01"
+                            value={newItem.dimensions?.width}
+                            onChange={(e) => updateDimension('width', parseFloat(e.target.value))}
+                          />
+                        </div>
+                        
+                        <div>
+                          <label htmlFor="height" className="text-xs text-muted-foreground">Height</label>
+                          <Input
+                            id="height"
+                            type="number"
+                            step="0.01"
+                            min="0.01"
+                            value={newItem.dimensions?.height}
+                            onChange={(e) => updateDimension('height', parseFloat(e.target.value))}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    
                     <div className="grid grid-cols-4 items-center gap-4">
                       <label htmlFor="volume" className="text-right text-sm">Volume (m³)</label>
                       <Input
@@ -188,7 +263,7 @@ const Inventory: React.FC = () => {
                         min="0.01"
                         className="col-span-3"
                         value={newItem.volume}
-                        onChange={(e) => setNewItem({ ...newItem, volume: parseFloat(e.target.value) })}
+                        readOnly
                       />
                     </div>
                     
@@ -326,7 +401,14 @@ const Inventory: React.FC = () => {
                           {item.priority}
                         </span>
                       </TableCell>
-                      <TableCell>{item.volume.toFixed(2)} m³</TableCell>
+                      <TableCell>
+                        {item.volume.toFixed(2)} m³
+                        {item.dimensions && (
+                          <div className="text-xs text-muted-foreground">
+                            {item.dimensions.length.toFixed(2)} × {item.dimensions.width.toFixed(2)} × {item.dimensions.height.toFixed(2)} m
+                          </div>
+                        )}
+                      </TableCell>
                       <TableCell>
                         <div className="flex space-x-2">
                           {item.status !== 'waste' && item.status !== 'expired' && (
@@ -357,7 +439,7 @@ const Inventory: React.FC = () => {
                                 <div className="py-4">
                                   <Select
                                     defaultValue={item.location}
-                                    onValueChange={(value) => moveItem(item.id, value, 'current-user')}
+                                    onValueChange={(value: CargoLocation) => moveItem(item.id, value, 'current-user')}
                                   >
                                     <SelectTrigger>
                                       <SelectValue placeholder="Select location" />

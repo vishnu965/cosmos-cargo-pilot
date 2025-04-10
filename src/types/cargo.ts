@@ -4,6 +4,13 @@ export type CargoStatus = 'available' | 'in-use' | 'expired' | 'waste';
 export type CargoPriority = 'critical' | 'high' | 'medium' | 'low';
 export type CargoLocation = 'module-a' | 'module-b' | 'module-c' | 'storage-bay' | 'waste-container';
 export type CargoCategory = 'food' | 'equipment' | 'medicine' | 'scientific' | 'personal' | 'waste';
+export type CargoRecommendationType = 'placement' | 'retrieval' | 'rearrangement' | 'waste' | 'return' | 'move';
+
+export interface Dimensions {
+  length: number; // in meters
+  width: number;  // in meters
+  height: number; // in meters
+}
 
 export interface CargoItem {
   id: string;
@@ -15,6 +22,7 @@ export interface CargoItem {
   priority: CargoPriority;
   expiryDate?: Date;
   volume: number; // in cubic meters
+  dimensions?: Dimensions; // optional for backward compatibility
   retrievalTime: number; // in minutes
   dateAdded: Date;
   lastAccessed?: Date;
@@ -39,8 +47,6 @@ export interface LogEntry {
   locationFrom?: CargoLocation;
   locationTo?: CargoLocation;
 }
-
-export type CargoRecommendationType = 'placement' | 'retrieval' | 'rearrangement' | 'waste' | 'return' | 'move';
 
 export interface CargoRecommendation {
   type: CargoRecommendationType;
